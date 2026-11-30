@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myelint: ask your repo why</title>
+<meta name="description" content="Myelint reads your project from its first commit and keeps every decision next to the commit that proves it. Open source, local, built for Claude Code.">
+<meta property="og:title" content="Myelint: ask your repo why">
+<meta property="og:description" content="Myelint reads your project from its first commit and keeps every decision next to the commit that proves it. Open source, local, built for Claude Code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://muhamedii.github.io/myelint/">
+<meta property="og:image" content="https://muhamedii.github.io/myelint/view.png">
+<meta name="theme-color" content="#1B45E0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#F6F7FB}
+a{color:inherit}a:hover{color:inherit}
+a:focus-visible{outline:3px solid #FFD43B;outline-offset:4px;border-radius:6px}
+.btn{transition:transform .15s ease,box-shadow .15s ease}.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(4,8,40,.6)}
+.quiet{text-decoration-thickness:1px;text-underline-offset:4px}.quiet:hover{text-decoration-thickness:2px}
+.rest{opacity:0;visibility:hidden}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.45s}
+@keyframes drift{to{transform:translateX(-1400px)}}
+.drift{animation:drift 80s linear infinite}
+@keyframes ring{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.orbit{transform-origin:400px 400px;animation:orbit 26s linear infinite}.orbit.slow{animation-duration:44s;animation-direction:reverse}
+@keyframes blink{50%{opacity:0}}.blink{animation:blink 1.1s step-end infinite}
+@media (max-width: 760px){.rings{display:none}.wide{display:none}}
+.fade{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+@keyframes sc0{0%,32.22%{opacity:1;visibility:visible}33.33%,100%{opacity:0;visibility:hidden}}
+@keyframes ty0{0%,1.85%{width:0}8.02%,100%{width:37ch}}
+@keyframes cr0{0%,0.00%{border-right-color:transparent}0.19%,9.31%{border-right-color:#FFD43B}9.69%,100%{border-right-color:transparent}}
+.sc0{animation:sc0 27.0s linear infinite}
+.ty0{animation:ty0 27.0s steps(37,end) infinite,cr0 27.0s step-end infinite}
+@keyframes pg0{0%{transform:scaleX(0)}33.15%{transform:scaleX(1)}33.33%,100%{transform:scaleX(0)}}
+@keyframes lb0{0%,32.96%{color:#FFFFFF}33.33%,100%{color:#7F89BD}}
+.pg0{animation:pg0 27.0s linear infinite}.lb0{animation:lb0 27.0s step-end infinite}
+@keyframes o00{0%,9.87%{opacity:0;transform:translateY(6px)}11.17%,100%{opacity:1;transform:none}}
+.o00{animation:o00 27.0s ease-out infinite}
+@keyframes o01{0%,11.72%{opacity:0;transform:translateY(6px)}13.02%,100%{opacity:1;transform:none}}
+.o01{animation:o01 27.0s ease-out infinite}
+@keyframes o02{0%,13.57%{opacity:0;transform:translateY(6px)}14.87%,100%{opacity:1;transform:none}}
+.o02{animation:o02 27.0s ease-out infinite}
+@keyframes o0z{0%,15.43%{opacity:0}15.80%,100%{opacity:1}}.o0z{animation:o0z 27.0s step-end infinite}
+@keyframes sc1{0%,33.33%{opacity:0;visibility:hidden}34.44%,65.56%{opacity:1;visibility:visible}66.67%,100%{opacity:0;visibility:hidden}}
+@keyframes ty1{0%,35.19%{width:0}38.02%,100%{width:17ch}}
+@keyframes cr1{0%,33.33%{border-right-color:transparent}33.52%,39.31%{border-right-color:#FFD43B}39.69%,100%{border-right-color:transparent}}
+.sc1{animation:sc1 27.0s linear infinite}
+.ty1{animation:ty1 27.0s steps(17,end) infinite,cr1 27.0s step-end infinite}
+@keyframes pg1{0%,33.33%{transform:scaleX(0)}66.48%{transform:scaleX(1)}66.67%,100%{transform:scaleX(0)}}
+@keyframes lb1{0%,33.33%{color:#7F89BD}33.70%,66.30%{color:#FFFFFF}66.67%,100%{color:#7F89BD}}
+.pg1{animation:pg1 27.0s linear infinite}.lb1{animation:lb1 27.0s step-end infinite}
+@keyframes o10{0%,39.87%{opacity:0;transform:translateY(6px)}41.17%,100%{opacity:1;transform:none}}
+.o10{animation:o10 27.0s ease-out infinite}
+@keyframes o11{0%,41.72%{opacity:0;transform:translateY(6px)}43.02%,100%{opacity:1;transform:none}}
+.o11{animation:o11 27.0s ease-out infinite}
+@keyframes o12{0%,43.57%{opacity:0;transform:translateY(6px)}44.87%,100%{opacity:1;transform:none}}
+.o12{animation:o12 27.0s ease-out infinite}
+@keyframes o13{0%,45.43%{opacity:0;transform:translateY(6px)}46.72%,100%{opacity:1;transform:none}}
+.o13{animation:o13 27.0s ease-out infinite}
+@keyframes o1z{0%,47.28%{opacity:0}47.65%,100%{opacity:1}}.o1z{animation:o1z 27.0s step-end infinite}
+@keyframes sc2{0%,66.67%{opacity:0;visibility:hidden}67.78%,98.89%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes ty2{0%,68.52%{width:0}70.69%,100%{width:13ch}}
+@keyframes cr2{0%,66.67%{border-right-color:transparent}66.85%,71.98%{border-right-color:#FFD43B}72.35%,100%{border-right-color:transparent}}
+.sc2{animation:sc2 27.0s linear infinite}
+.ty2{animation:ty2 27.0s steps(13,end) infinite,cr2 27.0s step-end infinite}
+@keyframes pg2{0%,66.67%{transform:scaleX(0)}99.81%{transform:scaleX(1)}100.00%,100%{transform:scaleX(0)}}
+@keyframes lb2{0%,66.67%{color:#7F89BD}67.04%,99.63%{color:#FFFFFF}100.00%,100%{color:#7F89BD}}
+.pg2{animation:pg2 27.0s linear infinite}.lb2{animation:lb2 27.0s step-end infinite}
+@keyframes o20{0%,72.54%{opacity:0;transform:translateY(6px)}73.83%,100%{opacity:1;transform:none}}
+.o20{animation:o20 27.0s ease-out infinite}
+@keyframes o21{0%,74.39%{opacity:0;transform:translateY(6px)}75.69%,100%{opacity:1;transform:none}}
+.o21{animation:o21 27.0s ease-out infinite}
+@keyframes o22{0%,76.24%{opacity:0;transform:translateY(6px)}77.54%,100%{opacity:1;transform:none}}
+.o22{animation:o22 27.0s ease-out infinite}
+@keyframes o23{0%,78.09%{opacity:0;transform:translateY(6px)}79.39%,100%{opacity:1;transform:none}}
+.o23{animation:o23 27.0s ease-out infinite}
+@keyframes o2z{0%,79.94%{opacity:0}80.31%,100%{opacity:1}}.o2z{animation:o2z 27.0s step-end infinite}
+@keyframes tk0{0%,6%{opacity:0;transform:scaleY(0.1)}9%,100%{opacity:1;transform:none}}.tk0{transform-origin:center bottom;animation:tk0 10s ease-out infinite}
+@keyframes tk1{0%,11%{opacity:0;transform:scaleY(0.1)}14%,100%{opacity:1;transform:none}}.tk1{transform-origin:center bottom;animation:tk1 10s ease-out infinite}
+@keyframes tk2{0%,16%{opacity:0;transform:scaleY(0.1)}19%,100%{opacity:1;transform:none}}.tk2{transform-origin:center bottom;animation:tk2 10s ease-out infinite}
+@keyframes tk3{0%,21%{opacity:0;transform:scaleY(0.1)}24%,100%{opacity:1;transform:none}}.tk3{transform-origin:center bottom;animation:tk3 10s ease-out infinite}
+@keyframes tk4{0%,26%{opacity:0;transform:scaleY(0.1)}29%,100%{opacity:1;transform:none}}.tk4{transform-origin:center bottom;animation:tk4 10s ease-out infinite}
+@keyframes mark{0%,36%{opacity:0;transform:translateY(-16px)}41%,100%{opacity:1;transform:none}}.mark{animation:mark 10s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes sweep{0%,44%{left:50%;opacity:0}47%{opacity:.55}70%{opacity:.55}74%,100%{left:100%;opacity:0}}.sweep{animation:sweep 10s linear infinite}
+@keyframes said{0%,74%{opacity:0;transform:translateY(8px)}79%,100%{opacity:1;transform:none}}.said{animation:said 10s ease-out infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div style="--accent: #1B45E0; background: #F6F7FB; color: #0C1230; font-family: Geist, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 18px; line-height: 1.55">
+
+<header style="position: relative; background: var(--accent, #1B45E0); color: #FFFFFF">
+<div aria-hidden="true" class="rings" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<svg viewBox="0 0 800 800" style="position: absolute; right: -170px; top: 52px; width: min(56vw, 800px); height: auto">
+<circle class="ring" cx="400" cy="400" r="70" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.25s"></circle><circle class="ring" cx="400" cy="400" r="102" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.32s"></circle><circle class="ring" cx="400" cy="400" r="134" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="3" style="animation-delay: 0.39s"></circle><circle class="ring" cx="400" cy="400" r="166" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.46s"></circle><circle class="ring" cx="400" cy="400" r="198" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.53s"></circle><circle class="ring" cx="400" cy="400" r="230" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.60s"></circle><circle class="ring" cx="400" cy="400" r="262" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="3" style="animation-delay: 0.67s"></circle><circle class="ring" cx="400" cy="400" r="294" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.74s"></circle><circle class="ring" cx="400" cy="400" r="326" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.81s"></circle><circle class="ring" cx="400" cy="400" r="358" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6" style="animation-delay: 0.88s"></circle>
+<g class="orbit"><circle cx="400" cy="138" r="6" fill="#FFD43B"></circle></g>
+<g class="orbit slow"><circle cx="534" cy="400" r="4" fill="#FFFFFF"></circle></g>
+</svg>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); position: relative; padding-top: 26px; padding-bottom: 0">
+<nav aria-label="Page" style="display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">myelint</div>
+<div style="display: flex; gap: clamp(16px, 3vw, 32px); font-size: 16px">
+<a class="quiet" href="#gains" style="color: #FFFFFF; padding: 12px 0">What you get</a>
+<a class="quiet wide" href="#forecast" style="color: #FFFFFF; padding: 12px 0">Forecast</a>
+<a class="quiet wide" href="#team" style="color: #FFFFFF; padding: 12px 0">For teams</a>
+<a class="quiet wide" href="#claude-code" style="color: #FFFFFF; padding: 12px 0">Claude Code</a>
+<a class="quiet" href="#start" style="color: #FFFFFF; padding: 12px 0">Start</a>
+</div>
+</nav>
+<div style="display: flex; flex-direction: column; gap: clamp(20px, 2.6vw, 30px); padding-top: clamp(44px, 7vw, 92px)">
+<h1 class="rise d1" style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(58px, 11.2vw, 156px); line-height: 0.9; letter-spacing: -0.04em; text-wrap: balance">Ask your repo why.</h1>
+<p class="rise d2" style="margin: 0; max-width: 31em; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.45; color: #DCE3FF; text-wrap: pretty">Myelint reads your project from its first commit and keeps every decision next to the commit that proves it. Nobody writes anything, and the memory stays on your machine.</p>
+<div class="rise d3" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px">
+<a class="btn" href="#start" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 10px; background: #FFFFFF; color: #0C1230; font-weight: 600; font-size: 17px; text-decoration: none">Try it in a minute</a>
+<span style="color: #DCE3FF; font-size: 16px">Open source and free. Built for Claude Code.</span>
+</div>
+</div>
+<div class="rise d4" role="img" aria-label="A terminal showing three Myelint commands: ask, decisions and check, each with its answer" style="position: relative; z-index: 2; margin-top: clamp(40px, 6vw, 72px); margin-bottom: -150px; background: #0A0F2C; border: 1px solid rgba(255,255,255,0.10); border-radius: 14px; box-shadow: 0 50px 90px -40px rgba(6,10,50,0.75); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(12px, 1.3vw, 17px); line-height: 1.55; overflow: hidden">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); padding: 16px clamp(16px, 2.4vw, 30px) 0; font-size: 0.86em">
+<div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+<span class="lb0" style="color: #FFFFFF">ask</span>
+<span style="display: block; height: 2px; background: rgba(255,255,255,0.14); overflow: hidden"><span class="pg0 first" style="display: block; height: 2px; background: #FFD43B; transform-origin: left center; transform: scaleX(1)"></span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+<span class="lb1" style="color: #7F89BD">decisions</span>
+<span style="display: block; height: 2px; background: rgba(255,255,255,0.14); overflow: hidden"><span class="pg1" style="display: block; height: 2px; background: #FFD43B; transform-origin: left center; transform: scaleX(0)"></span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+<span class="lb2" style="color: #7F89BD">check</span>
+<span style="display: block; height: 2px; background: rgba(255,255,255,0.14); overflow: hidden"><span class="pg2" style="display: block; height: 2px; background: #FFD43B; transform-origin: left center; transform: scaleX(0)"></span></span>
+</div>
+</div>
+<div aria-hidden="true" style="display: grid; padding: clamp(18px, 2.4vw, 30px) clamp(16px, 2.4vw, 30px) clamp(22px, 2.8vw, 36px)">
+<div class="sc0" style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: 0.5em">
+<div style="display: flex; gap: 1ch; white-space: nowrap"><span style="color: #7F89BD">$</span><span class="ty0" style="display: inline-block; overflow: hidden; width: 37ch; color: #FFFFFF; border-right: 0.55em solid transparent">myelint ask &quot;why is search in Redis?&quot;</span></div>
+<div style="display: flex; flex-direction: column; gap: 0.3em; padding-top: 0.35em">
+<div class="o00" style="display: flex; gap: 1ch"><span style="flex: 1; min-width: 0; color: #E9ECFF">Decided on 4 November: move the search cache to Redis.</span></div>
+<div class="o01" style="display: flex; gap: 1ch"><span style="flex: 1; min-width: 0; color: #C5CCF0">The in-memory cache was serving stale results.</span></div>
+<div class="o02" style="display: flex; gap: 1ch"><span style="flex: 0 0 6ch; color: #FFD43B">proof</span><span style="flex: 1; min-width: 0; color: #C5CCF0">commit a039a00 by Sam Carter, ticket LIB-55</span></div>
+<div class="o0z" style="display: flex; gap: 1ch; padding-top: 0.5em"><span style="color: #7F89BD">$</span><span class="blink" style="display: inline-block; width: 0.6em; height: 1.2em; background: #E9ECFF"></span></div>
+</div>
+</div>
+<div class="sc1 rest" style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: 0.5em">
+<div style="display: flex; gap: 1ch; white-space: nowrap"><span style="color: #7F89BD">$</span><span class="ty1" style="display: inline-block; overflow: hidden; width: 17ch; color: #FFFFFF; border-right: 0.55em solid transparent">myelint decisions</span></div>
+<div style="display: flex; flex-direction: column; gap: 0.3em; padding-top: 0.35em">
+<div class="o10" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #7DE8B0">better</span><span style="flex: 1; min-width: 0; color: #E9ECFF">Move the search cache to Redis</span></div>
+<div class="o11" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #C5CCF0"></span><span style="flex: 1; min-width: 0; color: #C5CCF0">5 fixes in the 22 days before, 0 in the 22 days after</span></div>
+<div class="o12" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #9AA3CF">too early</span><span style="flex: 1; min-width: 0; color: #E9ECFF">Round the remainder into the last item</span></div>
+<div class="o13" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #C5CCF0"></span><span style="flex: 1; min-width: 0; color: #C5CCF0">can be judged from 29 November</span></div>
+<div class="o1z" style="display: flex; gap: 1ch; padding-top: 0.5em"><span style="color: #7F89BD">$</span><span class="blink" style="display: inline-block; width: 0.6em; height: 1.2em; background: #E9ECFF"></span></div>
+</div>
+</div>
+<div class="sc2 rest" style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: 0.5em">
+<div style="display: flex; gap: 1ch; white-space: nowrap"><span style="color: #7F89BD">$</span><span class="ty2" style="display: inline-block; overflow: hidden; width: 13ch; color: #FFFFFF; border-right: 0.55em solid transparent">myelint check</span></div>
+<div style="display: flex; flex-direction: column; gap: 0.3em; padding-top: 0.35em">
+<div class="o20" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #E9ECFF">src/Loans</span><span style="flex: 1; min-width: 0; color: #E9ECFF">24% chance of a fix here in the next 14 days</span></div>
+<div class="o21" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #FF9D6B">risk</span><span style="flex: 1; min-width: 0; color: #C5CCF0">the webhook secret is shared between staging and production</span></div>
+<div class="o22" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #8FB0FF">decided</span><span style="flex: 1; min-width: 0; color: #C5CCF0">every checkout carries an idempotency key</span></div>
+<div class="o23" style="display: flex; gap: 1ch"><span style="flex: 0 0 10ch; color: #9AA3CF">reminder</span><span style="flex: 1; min-width: 0; color: #C5CCF0">Ledger.ts usually changes with Fees.ts, and is not in this change</span></div>
+<div class="o2z" style="display: flex; gap: 1ch; padding-top: 0.5em"><span style="color: #7F89BD">$</span><span class="blink" style="display: inline-block; width: 0.6em; height: 1.2em; background: #E9ECFF"></span></div>
+</div>
+</div>
+</div>
+<div style="padding: 0 clamp(16px, 2.4vw, 30px) 16px; font-family: Geist, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #7F89BD; text-align: right">Example output from the sample project, shortened</div>
+</div>
+</div>
+</header>
+
+<main>
+<section id="gains" style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: 214px; padding-bottom: clamp(64px, 8vw, 104px); display: flex; flex-direction: column; gap: clamp(36px, 4.5vw, 56px)">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div aria-hidden="true" class="fade" style="position: relative; height: 32px; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; top: 15px; height: 2px; background: #D5D9EA"></div>
+<div class="drift" style="position: absolute; left: 0; top: 0; display: flex; width: 2800px"><div style="position: relative; flex: none; width: 1400px; height: 32px"><span style="position: absolute; left: 18px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 92px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 150px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 220px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 298px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 372px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 398px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 428px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 458px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 516px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 590px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 660px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 734px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 760px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 798px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 856px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 930px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1004px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1048px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1074px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1118px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1192px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1218px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1262px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1336px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1362px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span></div><div style="position: relative; flex: none; width: 1400px; height: 32px"><span style="position: absolute; left: 18px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 92px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 150px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 220px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 298px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 372px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 398px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 428px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 458px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 516px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 590px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 660px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 734px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 760px; top: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent, #1B45E0); background: #F6F7FB"></span><span style="position: absolute; left: 798px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 856px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 930px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1004px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1048px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1074px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1118px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1192px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1218px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1262px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1336px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span><span style="position: absolute; left: 1362px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #9AA2C4"></span></div></div>
+</div>
+<p style="margin: 0; max-width: 36em; color: #4A5170">It reads the whole history, back to the first commit, and finds the decisions in it. Then it keeps itself up to date.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: clamp(28px, 4vw, 56px)">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.12; letter-spacing: -0.01em">Stop deciding twice</h3>
+<p style="margin: 0; color: #4A5170; text-wrap: pretty">Ask why something is the way it is. You get the decision, the date and the commit behind it, in plain words.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.12; letter-spacing: -0.01em">Know before you commit</h3>
+<p style="margin: 0; color: #4A5170; text-wrap: pretty">One command tells you what is already known about the code you are changing, and how likely it is to need a fix soon.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.12; letter-spacing: -0.01em">One memory for the team</h3>
+<p style="margin: 0; color: #4A5170; text-wrap: pretty">A single file in the repo carries it to every clone. New people get a first-day brief, and you can see who knows what.</p>
+</div>
+</div>
+</section>
+
+<section id="view" style="background: #0A0F2C; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(56px, 7vw, 92px); padding-bottom: clamp(60px, 7.6vw, 100px); display: flex; flex-direction: column; gap: clamp(28px, 4vw, 48px)">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">See the whole project at once.</h2>
+<p style="margin: 0; max-width: 36em; color: #B9C1EA; text-wrap: pretty">People, code, tickets and decisions on one map, with today in plain words beside it. It opens in your browser and runs only on your machine.</p>
+</div>
+<img src="view.png" alt="The Myelint view: a map linking people, code areas, tickets and decisions, a summary of today on the right, and a time slider along the bottom" style="display: block; width: 100%; height: auto; aspect-ratio: 2400 / 1433; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14)">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: clamp(22px, 3.4vw, 48px)">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.15; color: #FFFFFF">The map</h3>
+<p style="margin: 0; font-size: 16px; color: #B9C1EA; text-wrap: pretty">Who works on what, which tickets touch which code, and which files change together.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.15; color: #FFFFFF">Today</h3>
+<p style="margin: 0; font-size: 16px; color: #B9C1EA; text-wrap: pretty">A summary of the day, the decisions that are waiting, and a plan for tomorrow.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.15; color: #FFFFFF">Back in time</h3>
+<p style="margin: 0; font-size: 16px; color: #B9C1EA; text-wrap: pretty">Drag the slider to any day and see the project as it stood that evening.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.15; color: #FFFFFF">Where the risk is</h3>
+<p style="margin: 0; font-size: 16px; color: #B9C1EA; text-wrap: pretty">Switch to the heat view to see which code areas need the most care.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="decisions">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(64px, 8vw, 104px); padding-bottom: clamp(72px, 9vw, 120px); display: flex; flex-wrap: wrap; align-items: center; gap: 44px clamp(40px, 6vw, 88px)">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">It tells you which decisions worked.</h2>
+<p style="margin: 0; max-width: 30em; text-wrap: pretty">Other tools remember that a decision was made. Myelint also counts the fixes that code needed before the decision and after it, and gives a verdict only when the difference is clear.</p>
+<p style="margin: 0; max-width: 30em; color: #4A5170; font-size: 16px; text-wrap: pretty">It shows what followed a decision. It does not claim the decision caused it. We looked for this in other tools and did not find it.</p>
+</div>
+<div style="flex: 1.15 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.15; letter-spacing: -0.01em">Move the search cache to Redis</div>
+<div style="color: #4A5170; font-size: 16px">A decision from the sample project, made on 4 November</div>
+</div>
+<div role="img" aria-label="A timeline. Five fixes in the 22 days before the decision, none in the 22 days after." style="position: relative; height: 132px">
+<div style="position: absolute; left: 0; right: 0; bottom: 18px; height: 2px; background: #CBD0E4"></div>
+<span class="tk0" style="position: absolute; left: 9%; bottom: 20px; width: 6px; height: 40px; margin-left: -3px; border-radius: 3px; background: #E8590C"></span><span class="tk1" style="position: absolute; left: 17%; bottom: 20px; width: 6px; height: 40px; margin-left: -3px; border-radius: 3px; background: #E8590C"></span><span class="tk2" style="position: absolute; left: 26%; bottom: 20px; width: 6px; height: 40px; margin-left: -3px; border-radius: 3px; background: #E8590C"></span><span class="tk3" style="position: absolute; left: 31%; bottom: 20px; width: 6px; height: 40px; margin-left: -3px; border-radius: 3px; background: #E8590C"></span><span class="tk4" style="position: absolute; left: 42%; bottom: 20px; width: 6px; height: 40px; margin-left: -3px; border-radius: 3px; background: #E8590C"></span>
+<span class="sweep" style="position: absolute; left: 50%; bottom: 20px; width: 2px; height: 46px; margin-left: -1px; opacity: 0; background: var(--accent, #1B45E0)"></span>
+<div class="mark" style="position: absolute; left: 50%; top: 0; bottom: 10px; width: 0">
+<span style="position: absolute; left: -1.5px; top: 26px; bottom: 0; width: 3px; background: var(--accent, #1B45E0)"></span>
+<span style="position: absolute; left: 0; top: 0; transform: translateX(-50%); padding: 3px 10px; border-radius: 6px; background: var(--accent, #1B45E0); color: #FFFFFF; font-size: 13px; font-weight: 500; white-space: nowrap">the decision</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: #E8590C">5 fixes</div>
+<div style="color: #4A5170; font-size: 16px">in the 22 days before</div>
+</div>
+<div class="said" style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--accent, #1B45E0)">0 fixes</div>
+<div style="color: #4A5170; font-size: 16px">in the 22 days after</div>
+</div>
+</div>
+<div class="said" style="font-weight: 600">Verdict: better. Fewer fixes followed, and that is unlikely to be chance.</div>
+</div>
+</div>
+</section>
+
+<section id="forecast" style="background: #FFFFFF; border-top: 1px solid #DDE1EF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(56px, 7vw, 92px); padding-bottom: clamp(60px, 7.6vw, 100px); display: flex; flex-direction: column; gap: clamp(32px, 4.4vw, 56px)">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">It looks two weeks ahead.</h2>
+<p style="margin: 0; max-width: 36em; text-wrap: pretty">Four forecasts, worked out from your own history with no AI. It scores them when the two weeks are up, and tells you when its numbers are no better than a guess.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: clamp(24px, 3vw, 40px)">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 2px solid #0C1230">
+<div style="font-weight: 600; font-size: 16px">When the work will be done</div>
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.02; letter-spacing: -0.02em; color: var(--accent, #1B45E0)">4 January</div>
+
+<p style="margin: 0; font-size: 16px; color: #4A5170; text-wrap: pretty">10 tickets in progress. Done by then half the time, and by 18 January 85% of the time.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 2px solid #0C1230">
+<div style="font-weight: 600; font-size: 16px">Where the next fix lands</div>
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.02; letter-spacing: -0.02em; color: var(--accent, #1B45E0)">53%</div>
+<span aria-hidden="true" style="display: block; height: 8px; border-radius: 4px; background: #E3E7F4"><span style="display: block; width: 53%; height: 8px; border-radius: 4px; background: var(--accent, #1B45E0)"></span></span>
+<p style="margin: 0; font-size: 16px; color: #4A5170; text-wrap: pretty">The chance that src/Catalog needs a fix in the next 14 days. src/Loans: 31%.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 2px solid #0C1230">
+<div style="font-weight: 600; font-size: 16px">Which rules will move</div>
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.02; letter-spacing: -0.02em; color: var(--accent, #1B45E0)">55%</div>
+<span aria-hidden="true" style="display: block; height: 8px; border-radius: 4px; background: #E3E7F4"><span style="display: block; width: 55%; height: 8px; border-radius: 4px; background: var(--accent, #1B45E0)"></span></span>
+<p style="margin: 0; font-size: 16px; color: #4A5170; text-wrap: pretty">The chance that the rules for return batching change. They have two open questions.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 2px solid #0C1230">
+<div style="font-weight: 600; font-size: 16px">Whose knowledge is at risk</div>
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.02; letter-spacing: -0.02em; color: var(--accent, #1B45E0)">1 person</div>
+
+<p style="margin: 0; font-size: 16px; color: #4A5170; text-wrap: pretty">Sam Carter is the only author of src/Catalog. The project depends most on two people.</p>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4A5170">Example numbers, from the sample project.</p>
+</div>
+</section>
+
+<section id="team" style="border-top: 1px solid #DDE1EF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(56px, 7vw, 92px); padding-bottom: clamp(60px, 7.6vw, 100px); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 44px clamp(40px, 6vw, 88px)">
+<div style="flex: 1.1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">One memory for the whole team.</h2>
+<p style="margin: 0; max-width: 32em; text-wrap: pretty">Turn sharing on and the memory travels with the repo as a single file. A teammate who clones the project already has it. There is no server and no account, and one person with Claude Code is enough for everyone.</p>
+<div style="display: flex; flex-direction: column; border-bottom: 1px solid #DDE1EF">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint digest</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">The team&#39;s week on one page, ready to post.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint who src/Loans</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Who knows this code, and who to ask first.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint brief</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">A first-day brief for a new teammate.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint team</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Sets up the shared memory, step by step.</span>
+</div>
+</div>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: clamp(22px, 3vw, 34px); background: #FFFFFF; border: 1px solid #DDE1EF; border-radius: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; color: #4A5170">myelint who src/Loans</div>
+<div style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">Who knows src/Loans</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px"><span style="font-weight: 600; white-space: nowrap">Priya Nair</span><span style="font-size: 15px; color: #4A5170">main author of 4 of its 5 files</span></div>
+<span aria-hidden="true" style="display: block; height: 8px; border-radius: 4px; background: #E3E7F4"><span style="display: block; width: 50%; height: 8px; border-radius: 4px; background: var(--accent, #1B45E0)"></span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px"><span style="font-weight: 600; white-space: nowrap">Aiko Mori</span><span style="font-size: 15px; color: #4A5170">main author of 3 of its 5 files</span></div>
+<span aria-hidden="true" style="display: block; height: 8px; border-radius: 4px; background: #E3E7F4"><span style="display: block; width: 38%; height: 8px; border-radius: 4px; background: var(--accent, #1B45E0)"></span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px"><span style="font-weight: 600; white-space: nowrap">Tom Becker</span><span style="font-size: 15px; color: #4A5170">last worked on it 24 days ago</span></div>
+<span aria-hidden="true" style="display: block; height: 8px; border-radius: 4px; background: #E3E7F4"><span style="display: block; width: 3%; height: 8px; border-radius: 4px; background: var(--accent, #1B45E0)"></span></span>
+</div>
+<p style="margin: 0; padding-top: 16px; border-top: 1px solid #DDE1EF; font-weight: 600">Ask Priya Nair first. If they are away: Aiko Mori.</p>
+</div>
+</div>
+</section>
+
+<section id="claude-code" style="background: #FFFFFF; border-top: 1px solid #DDE1EF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(56px, 7vw, 92px); padding-bottom: clamp(60px, 7.6vw, 100px); display: flex; flex-wrap: wrap; align-items: center; gap: 44px clamp(40px, 6vw, 88px)">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">Claude Code starts informed.</h2>
+<p style="margin: 0; max-width: 31em; text-wrap: pretty">Myelint plugs into Claude Code. Before Claude changes a file, it can look up what the team decided there, what is still open, and which files usually change with it. It stops suggesting what you already tried.</p>
+<p style="margin: 0; max-width: 31em; font-size: 16px; color: #4A5170; text-wrap: pretty">Setup connects it for you. It gives Claude four tools that only read: one for a file or code area, one to search the memory, one for today and one for your standup.</p>
+</div>
+<div role="img" aria-label="An example Claude Code session. Asked what to know before changing Fees.ts, Claude looks it up in Myelint and answers with a decision, its commit, an open risk and a reminder." style="flex: 1.15 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 0.75em; padding: clamp(20px, 2.6vw, 32px); background: #0A0F2C; border-radius: 14px; font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(12.5px, 1.2vw, 15.5px); line-height: 1.55">
+<div aria-hidden="true" style="display: flex; gap: 1ch; color: #FFFFFF"><span style="color: #7F89BD">&gt;</span><span>Before I change Fees.ts, what should I know?</span></div>
+<div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 0 1.5ch; color: #FFD43B"><span>myelint</span><span>brain_context</span><span style="color: #9AA3CF">src/Loans/Fees.ts</span></div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 0.5em">
+<div style="padding-left: 0; color: #E9ECFF">The rounding remainder goes to the last item in the split, so totals always match.</div>
+<div style="padding-left: 2ch; color: #9AA3CF">commit 9fbf670 by Priya Nair, ticket LOAN-119</div>
+<div style="padding-left: 0; color: #C5CCF0">Still open: late fees are rounded per item, so large returns can be off by one cent.</div>
+<div style="padding-left: 0; color: #C5CCF0">Ledger.ts usually changes together with this file.</div>
+</div>
+<div aria-hidden="true" style="padding-top: 0.4em; font-family: Geist, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #7F89BD; text-align: right">An example session, from the sample project</div>
+</div>
+</div>
+</section>
+
+<section id="how" style="border-top: 1px solid #DDE1EF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(56px, 7vw, 92px); padding-bottom: clamp(60px, 7.6vw, 100px); display: flex; flex-direction: column; gap: clamp(32px, 4.4vw, 56px)">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">How it works.</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: clamp(28px, 4vw, 56px)">
+<li style="display: flex; flex-direction: column; gap: 10px">
+<span aria-hidden="true" style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: var(--accent, #1B45E0)">1</span>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.12">It reads your history</h3>
+<p style="margin: 0; color: #4A5170; text-wrap: pretty">Commits from git, and pull requests and tickets from GitHub, Jira and Azure DevOps if you connect them. The usual shapes of passwords and keys are removed on the way in.</p>
+</li>
+<li style="display: flex; flex-direction: column; gap: 10px">
+<span aria-hidden="true" style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: var(--accent, #1B45E0)">2</span>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.12">It keeps what it can prove</h3>
+<p style="margin: 0; color: #4A5170; text-wrap: pretty">Claude Code turns that history into decisions, risks and open questions. Anything without a commit, review or ticket behind it is dropped.</p>
+</li>
+<li style="display: flex; flex-direction: column; gap: 10px">
+<span aria-hidden="true" style="font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: var(--accent, #1B45E0)">3</span>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 600; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.12">It answers and looks ahead</h3>
+<p style="margin: 0; color: #4A5170; text-wrap: pretty">Ask it, check before a commit, read the weekly page. The forecast and the decision scorecard are plain counting, with no AI.</p>
+</li>
+</ol>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 18px clamp(24px, 3vw, 40px)">
+<li style="padding-top: 16px; border-top: 1px solid #DDE1EF; font-size: 16px; text-wrap: pretty">The memory is one file on your machine. The view is only reachable from your own computer.</li>
+<li style="padding-top: 16px; border-top: 1px solid #DDE1EF; font-size: 16px; text-wrap: pretty">It only reads your tools. It never comments, sends or edits anything.</li>
+<li style="padding-top: 16px; border-top: 1px solid #DDE1EF; font-size: 16px; text-wrap: pretty">The text it reads goes to Claude through your own Claude Code login, and nowhere else.</li>
+<li style="padding-top: 16px; border-top: 1px solid #DDE1EF; font-size: 16px; text-wrap: pretty">One command pauses it. One command erases everything it learned.</li>
+</ul>
+</div>
+</section>
+
+<section id="commands" style="background: #FFFFFF; border-top: 1px solid #DDE1EF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(56px, 7vw, 92px); padding-bottom: clamp(60px, 7.6vw, 100px); display: flex; flex-direction: column; gap: clamp(28px, 4vw, 44px)">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance">Everything it does.</h2>
+<p style="margin: 0; max-width: 36em; text-wrap: pretty">Four commands cover most days. The rest are there when you need them, and many can print JSON for your own scripts.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 0 clamp(32px, 5vw, 72px)">
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Open the view: today, the map and the forecast.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint ask &quot;why ...?&quot;</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Ask the memory. The answer names its sources.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint check</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Before you commit: what is known about your change.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint decisions</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Every decision, and what followed it.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint forecast</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Delivery, likely fixes and knowledge at risk.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint areas</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">A risk score for each code area, with the reason.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint standup</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Your standup notes, written for you.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint digest</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">The team&#39;s week on one page.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint who &lt;thing&gt;</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Who knows this code, ticket or topic.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint brief</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">A first-day brief, or a handover of one area.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint adr</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">The decisions as Markdown decision records.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint team</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Set up the shared memory.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint doctor</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Checks every part and says what to fix.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #DDE1EF">
+<code style="flex: 0 0 min(15.5em, 100%); font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15.5px; color: #0C1230">myelint pause</code>
+<span style="flex: 1 1 14em; min-width: 0; font-size: 16px; color: #4A5170">Stops everything until you resume.</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="start" style="background: #0A0F2C; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: clamp(64px, 8vw, 108px); padding-bottom: clamp(48px, 6vw, 72px); display: flex; flex-direction: column; gap: clamp(28px, 4vw, 44px)">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(44px, 7vw, 96px); line-height: 0.94; letter-spacing: -0.035em">Try it in a minute.</h2>
+<p style="margin: 0; max-width: 34em; color: #B9C1EA; text-wrap: pretty">Start with the sample project. It is a made-up library system with two months of history, and it touches nothing of yours.</p>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-bottom: 1px solid rgba(255,255,255,0.14)">
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 22px 0; border-top: 1px solid rgba(255,255,255,0.14)">
+<span style="flex: 0 0 1.4em; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 28px; line-height: 1; color: #8FB0FF">1</span>
+<code style="flex: 1 1 320px; min-width: 0; font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(15px, 1.7vw, 21px); color: #FFFFFF; overflow-wrap: anywhere">git clone https://github.com/Muhamedii/myelint.git</code>
+<span style="flex: 1 1 260px; min-width: 0; color: #B9C1EA; font-size: 16px">Get the code.</span>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 22px 0; border-top: 1px solid rgba(255,255,255,0.14)">
+<span style="flex: 0 0 1.4em; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 28px; line-height: 1; color: #8FB0FF">2</span>
+<code style="flex: 1 1 320px; min-width: 0; font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(15px, 1.7vw, 21px); color: #FFFFFF; overflow-wrap: anywhere">pip install ./myelint</code>
+<span style="flex: 1 1 260px; min-width: 0; color: #B9C1EA; font-size: 16px">Python 3.9 or newer. It installs nothing else.</span>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 22px 0; border-top: 1px solid rgba(255,255,255,0.14)">
+<span style="flex: 0 0 1.4em; font-family: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 28px; line-height: 1; color: #8FB0FF">3</span>
+<code style="flex: 1 1 320px; min-width: 0; font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(15px, 1.7vw, 21px); color: #FFFFFF; overflow-wrap: anywhere">myelint demo</code>
+<span style="flex: 1 1 260px; min-width: 0; color: #B9C1EA; font-size: 16px">The sample project opens in your browser.</span>
+</li>
+</ol>
+<p style="margin: 0; max-width: 40em; color: #B9C1EA; text-wrap: pretty">Then use it on your own code: go to your project and run <code style="font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.92em; color: #FFFFFF">myelint</code>. It asks nothing. It needs git, and Claude Code for the answers in plain words.</p>
+</div>
+<footer style="max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 40px); padding-right: clamp(20px, 4vw, 40px); padding-top: 0; padding-bottom: 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; font-size: 15px; color: #B9C1EA">
+<p style="margin: 0; flex: 1 1 420px; max-width: 44em">Open source under the MIT licence. <a class="quiet" href="https://github.com/Muhamedii/myelint" style="color: #FFFFFF">github.com/Muhamedii/myelint</a></p>
+<p style="margin: 0; flex: 0 1 300px">Named after myelin, the sheath that lets a nerve signal travel fast.</p>
+</footer>
+</section>
+</main>
+
+</div>
+</body>
+</html>
